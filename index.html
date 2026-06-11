@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WordPress Maintenance Cost Calculator: Your Real Annual WordPress Spend</title>
+<meta name="description" content="Free in-browser calculator that adds up what your WordPress site really costs per year — hosting, plugin licenses, maintenance, emergency dev time, your own hours, and downtime — with a 5-year projection and rebuild payback.">
+<link rel="canonical" href="https://ntoledo319.github.io/wordpress-cost-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What Does Your WordPress Site Really Cost Per Year?">
+<meta property="og:description" content="A free calculator for your true annual WordPress cost: hosting, plugins, maintenance, dev time, and downtime. See the 5-year number and the payback on a rebuild.">
+<meta property="og:url" content="https://ntoledo319.github.io/wordpress-cost-calculator/">
+<meta property="og:site_name" content="Toledo Technologies">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WordPress Maintenance Cost Calculator">
+<meta name="twitter:description" content="See your true annual WordPress cost and the payback on a static or headless rebuild.">
+<meta name="robots" content="index, follow">
+<style>
+:root{
+  --bg:#f5f7fa;--card:#fff;--ink:#1c2330;--muted:#5b6675;--line:#dce1e8;
+  --accent:#1457d6;--accent-ink:#fff;--bar-wp:#d1495b;--bar-new:#2a9d63;--soft:#eef2f7;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 0}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700}
+.brand span{color:var(--muted);font-weight:500}
+nav a{margin-left:16px;color:var(--muted);font-size:14px}
+h1{font-size:30px;line-height:1.25;margin:28px 0 8px}
+h2{font-size:22px;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)}
+h3{font-size:17px;margin:20px 0 6px}
+p{margin:10px 0}
+.lede{font-size:18px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0}
+.grid{display:grid;grid-template-columns:1fr;gap:22px}
+@media(min-width:760px){.grid{grid-template-columns:1.1fr .9fr}}
+.field{margin:0 0 16px}
+.field label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.field .sub{color:var(--muted);font-weight:400;font-size:13px}
+.rowflex{display:flex;align-items:center;gap:12px}
+input[type=range]{flex:1;accent-color:var(--accent)}
+input[type=number]{width:108px;font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
+.fieldpair{display:flex;gap:14px;flex-wrap:wrap}
+.fieldpair .field{flex:1;min-width:150px}
+.out-total{font-size:15px;color:var(--muted);margin:0}
+.out-num{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;margin:2px 0;letter-spacing:-.5px}
+.out-sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.kv{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:7px 0;font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv b{font-variant-numeric:tabular-nums}
+.bars{margin:14px 0}
+.bar{margin:8px 0}
+.bar .lab{display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px}
+.bar .track{background:var(--soft);border-radius:6px;overflow:hidden;height:26px}
+.bar .fill{height:100%;border-radius:6px;transition:width .25s ease;min-width:2px}
+.fill.wp{background:var(--bar-wp)}
+.fill.new{background:var(--bar-new)}
+.payback{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.payback th,.payback td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+.payback th{background:var(--soft)}
+.payback td:last-child,.payback th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--muted)}
+.cta{background:#0e2a52;color:#eaf1fb;border-radius:12px;padding:20px;margin:22px 0}
+.cta a{color:#cfe0ff}
+.cta b{font-size:18px}
+table.src{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto}
+table.src th,table.src td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.src th{background:var(--soft)}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:24px 0;color:var(--muted);font-size:14px}
+.faq h3{margin-bottom:2px}
+ol li,ul li{margin:5px 0}
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"FAQPage",
+  "mainEntity":[
+    {"@type":"Question","name":"What does WordPress maintenance actually cost per year?","acceptedAnswer":{"@type":"Answer","text":"For a typical small-business site it is rarely just hosting. Managed hosting commonly runs $25 to $60 per month, premium plugin and theme licenses $300 to $600 per year, and a maintenance retainer $50 to $300 per month. Add occasional emergency developer fixes, the value of the hours you spend on updates, and the cost of downtime, and the real annual figure is usually several thousand dollars."}},
+    {"@type":"Question","name":"Why include my own time in the calculation?","acceptedAnswer":{"@type":"Answer","text":"Time spent applying updates, testing plugins, clearing caches, and responding to breakage is a real cost even when no invoice is involved, because that time has an opportunity cost. Valuing your hours makes the total comparable to an outsourced or maintenance-free alternative."}},
+    {"@type":"Question","name":"How is downtime cost estimated?","acceptedAnswer":{"@type":"Answer","text":"Downtime cost varies enormously by business. Industry estimates for small businesses range from a few hundred to several thousand dollars per hour of outage. This calculator lets you set a per-incident figure and a number of incidents per year so the estimate reflects your situation rather than a headline number."}},
+    {"@type":"Question","name":"What is a static or headless rebuild and why is hosting cheaper?","acceptedAnswer":{"@type":"Answer","text":"A static or headless site serves pre-built pages from a CDN instead of generating each page from PHP and a database on every request. There is no plugin stack to patch and far less to break, so hosting often falls to roughly $20 per month or less and the ongoing maintenance burden drops substantially."}},
+    {"@type":"Question","name":"How is the payback period calculated?","acceptedAnswer":{"@type":"Answer","text":"Payback months equals the one-time rebuild price divided by your estimated monthly savings, where monthly savings is your current annual WordPress cost minus the cost of the cheaper alternative, divided by twelve. If your annual WordPress cost is at or below the alternative, there is no payback and a rebuild is not justified on cost alone."}}
+  ]
+}
+</script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">WordPress Cost Calculator <span>· Toledo Technologies</span></div>
+    <nav>
+      <a href="#calc">Calculator</a>
+      <a href="#method">Methodology</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>What Does Your WordPress Site Really Cost Per Year?</h1>
+  <p class="lede">Hosting is the small part. Add plugin licenses, maintenance, emergency fixes, your own hours, and downtime, and the real number is usually much higher. Adjust the inputs below to see your true annual WordPress spend. Everything runs in your browser.</p>
+
+  <section id="calc">
+    <div class="grid">
+      <div class="card">
+        <h3 style="margin-top:0">Your inputs</h3>
+
+        <div class="field">
+          <label>Managed hosting <span class="sub">$ / month</span></label>
+          <div class="rowflex">
+            <input type="range" id="hosting_r" min="0" max="300" step="5" value="30">
+            <input type="number" id="hosting" min="0" step="1" value="30">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Premium plugin &amp; theme licenses <span class="sub">$ / year</span></label>
+          <div class="rowflex">
+            <input type="range" id="lic_r" min="0" max="2000" step="25" value="400">
+            <input type="number" id="lic" min="0" step="1" value="400">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Maintenance retainer or freelancer <span class="sub">$ / month</span></label>
+          <div class="rowflex">
+            <input type="range" id="maint_r" min="0" max="1000" step="10" value="150">
+            <input type="number" id="maint" min="0" step="1" value="150">
+          </div>
+        </div>
+
+        <div class="fieldpair">
+          <div class="field">
+            <label>Emergency dev fixes <span class="sub">hours / year</span></label>
+            <input type="number" id="emh" min="0" step="1" value="8">
+          </div>
+          <div class="field">
+            <label>Developer rate <span class="sub">$ / hour</span></label>
+            <input type="number" id="emr" min="0" step="1" value="100">
+          </div>
+        </div>
+
+        <div class="fieldpair">
+          <div class="field">
+            <label>Your own time on updates <span class="sub">hours / month</span></label>
+            <input type="number" id="ownh" min="0" step="0.5" value="3">
+          </div>
+          <div class="field">
+            <label>What your hour is worth <span class="sub">$ / hour</span></label>
+            <input type="number" id="ownr" min="0" step="1" value="50">
+          </div>
+        </div>
+
+        <div class="fieldpair">
+          <div class="field">
+            <label>Downtime incidents <span class="sub">per year</span></label>
+            <input type="number" id="dti" min="0" step="1" value="2">
+          </div>
+          <div class="field">
+            <label>Cost per incident <span class="sub">$ each</span></label>
+            <input type="number" id="dtc" min="0" step="50" value="750">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="out-total">Your real annual WordPress cost</p>
+        <p class="out-num" id="annual">$0</p>
+        <p class="out-sub" id="permo">about $0 / month — your "WordPress tax"</p>
+
+        <div class="kv"><span>Hosting</span><b id="b_host">$0</b></div>
+        <div class="kv"><span>Plugin &amp; theme licenses</span><b id="b_lic">$0</b></div>
+        <div class="kv"><span>Maintenance / freelancer</span><b id="b_maint">$0</b></div>
+        <div class="kv"><span>Emergency dev fixes</span><b id="b_em">$0</b></div>
+        <div class="kv"><span>Your own time</span><b id="b_own">$0</b></div>
+        <div class="kv"><span>Downtime</span><b id="b_dt">$0</b></div>
+
+        <h3>5-year projection</h3>
+        <p class="out-num" id="fiveyr" style="font-size:28px">$0</p>
+        <p class="note">Assumes today's run-rate held flat for five years; real costs usually rise.</p>
+
+        <h3>WordPress vs a rebuilt site</h3>
+        <div class="bars">
+          <div class="bar">
+            <div class="lab"><span>Current WordPress / yr</span><span id="bar_wp_lab">$0</span></div>
+            <div class="track"><div class="fill wp" id="bar_wp" style="width:0"></div></div>
+          </div>
+          <div class="bar">
+            <div class="lab"><span>Static / headless hosting / yr</span><span id="bar_new_lab">$240</span></div>
+            <div class="track"><div class="fill new" id="bar_new" style="width:0"></div></div>
+          </div>
+        </div>
+        <p class="note">Comparison baseline: a static or headless rebuild on roughly $20/mo hosting ($240/yr), excluding the one-time build cost shown below.</p>
+
+        <h3>Rebuild payback period</h3>
+        <table class="payback">
+          <thead><tr><th>One-time rebuild</th><th>Payback</th></tr></thead>
+          <tbody>
+            <tr><td>$3,500</td><td id="pb_3500">—</td></tr>
+            <tr><td>$9,500</td><td id="pb_9500">—</td></tr>
+            <tr><td>$15,000</td><td id="pb_15000">—</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Payback = rebuild price / monthly savings, where savings = (current annual cost − $240) / 12.</p>
+      </div>
+    </div>
+
+    <div class="cta">
+      <p id="cta_line"><b>Run the numbers for your site.</b></p>
+      <p>If your number is over $300/month, a WordPress exit usually pays for itself in 16 to 27 months. SiteLift is the productized exit: <a href="https://sitelift.toledotechnologies.com">sitelift.toledotechnologies.com</a> — it starts with a paid Fit Check ($750, 50% credited if you proceed).</p>
+    </div>
+  </section>
+
+  <section id="method">
+    <h2>Where these defaults come from</h2>
+    <p>The default values are mid-range figures drawn from published 2026 pricing guides. They are starting points, not quotes; replace them with your own numbers for an accurate result. Ranges below reflect typical small-business sites.</p>
+    <table class="src">
+      <thead><tr><th>Input</th><th>Default</th><th>Typical range</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Managed hosting</td><td>$30/mo</td><td>$25–$60/mo (up to $150 at higher tiers)</td><td><a href="https://www.bluehost.com/blog/wordpress-hosting-prices/">Bluehost</a>, <a href="https://elementor.com/blog/wordpress-website-cost-guide/">Elementor</a></td></tr>
+        <tr><td>Plugin &amp; theme licenses</td><td>$400/yr</td><td>$300–$600/yr</td><td><a href="https://elementor.com/blog/wordpress-website-cost-guide/">Elementor</a>, <a href="https://www.dreamhost.com/blog/wordpress-site-cost/">DreamHost</a></td></tr>
+        <tr><td>Maintenance retainer</td><td>$150/mo</td><td>$50–$300/mo (agencies higher)</td><td><a href="https://www.codeable.io/blog/wordpress-maintenance-pricing/">Codeable</a>, <a href="https://fatlabwebsupport.com/blog/website-maintenance/wordpress-care-plan-pricing/">FatLab</a></td></tr>
+        <tr><td>Emergency dev rate</td><td>$100/hr</td><td>$50–$150+/hr</td><td><a href="https://www.codeable.io/blog/wordpress-website-maintenance-cost/">Codeable</a></td></tr>
+        <tr><td>Downtime per incident</td><td>$750</td><td>hundreds to several thousand $/hr</td><td><a href="https://upticknow.com/blog/website-downtime-cost-guide-2026.html">UpTickNow</a>, <a href="https://www.usmtechnology.com/post/what-is-the-average-it-downtime-cost-per-hour-for-smbs-in-2026">USM Technology</a></td></tr>
+        <tr><td>Static/headless hosting baseline</td><td>$20/mo</td><td>$0–$20/mo (CDN/static tiers)</td><td><a href="https://www.bluehost.com/blog/wordpress-hosting-prices/">Bluehost</a></td></tr>
+      </tbody>
+    </table>
+    <p class="note">Your own hourly value and the hours you spend are personal inputs; there is no market default for them, so the calculator uses conservative placeholders.</p>
+  </section>
+
+  <section id="faq" class="faq">
+    <h2>Frequently asked questions</h2>
+    <h3>What does WordPress maintenance actually cost per year?</h3>
+    <p>It is rarely just hosting. Managed hosting commonly runs $25 to $60 per month, premium plugin and theme licenses $300 to $600 per year, and a maintenance retainer $50 to $300 per month. Add emergency developer fixes, the value of your own update hours, and downtime, and the real annual figure is usually several thousand dollars.</p>
+    <h3>Why include my own time?</h3>
+    <p>Time spent on updates, testing, and fixing breakage has an opportunity cost even when no invoice is involved. Valuing those hours makes the total comparable to a lower-maintenance alternative.</p>
+    <h3>How is downtime cost estimated?</h3>
+    <p>Downtime cost varies widely by business. Small-business estimates range from a few hundred to several thousand dollars per hour. The calculator lets you set your own per-incident figure and incident count instead of relying on a headline number.</p>
+    <h3>What is a static or headless rebuild?</h3>
+    <p>It serves pre-built pages from a CDN instead of generating each page from PHP and a database on every request. There is no plugin stack to patch and far less to break, so hosting often drops to roughly $20 per month or less.</p>
+    <h3>How is the payback period calculated?</h3>
+    <p>Payback months equals the one-time rebuild price divided by monthly savings, where savings is your current annual WordPress cost minus the $240/yr baseline, divided by twelve. If your cost is at or below the baseline, there is no payback.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Maintained by <a href="https://toledotechnologies.com">Toledo Technologies LLC</a>. This calculator is for estimation only; figures are illustrative and based on published market ranges, not a quote.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var BASELINE_YR=240; // $20/mo static/headless hosting
+  var ids=['hosting','lic','maint','emh','emr','ownh','ownr','dti','dtc'];
+  var el={};ids.forEach(function(k){el[k]=document.getElementById(k);});
+  // link sliders <-> number fields
+  [['hosting','hosting_r'],['lic','lic_r'],['maint','maint_r']].forEach(function(p){
+    var num=document.getElementById(p[0]),rng=document.getElementById(p[1]);
+    rng.addEventListener('input',function(){num.value=rng.value;compute();});
+    num.addEventListener('input',function(){
+      var v=parseFloat(num.value)||0;
+      if(v<=parseFloat(rng.max))rng.value=v;
+      compute();
+    });
+  });
+  ['emh','emr','ownh','ownr','dti','dtc'].forEach(function(k){
+    el[k].addEventListener('input',compute);
+  });
+
+  function num(k){var v=parseFloat(el[k].value);return isNaN(v)||v<0?0:v;}
+  function money(n){return '$'+Math.round(n).toLocaleString('en-US');}
+
+  function compute(){
+    var host=num('hosting')*12;
+    var lic=num('lic');
+    var maint=num('maint')*12;
+    var em=num('emh')*num('emr');
+    var own=num('ownh')*12*num('ownr');
+    var dt=num('dti')*num('dtc');
+    var annual=host+lic+maint+em+own+dt;
+
+    document.getElementById('annual').textContent=money(annual);
+    document.getElementById('permo').textContent='about '+money(annual/12)+' / month — your "WordPress tax"';
+    document.getElementById('b_host').textContent=money(host);
+    document.getElementById('b_lic').textContent=money(lic);
+    document.getElementById('b_maint').textContent=money(maint);
+    document.getElementById('b_em').textContent=money(em);
+    document.getElementById('b_own').textContent=money(own);
+    document.getElementById('b_dt').textContent=money(dt);
+    document.getElementById('fiveyr').textContent=money(annual*5);
+
+    // bars (scaled to the larger of the two)
+    var maxv=Math.max(annual,BASELINE_YR,1);
+    document.getElementById('bar_wp').style.width=(annual/maxv*100)+'%';
+    document.getElementById('bar_new').style.width=(BASELINE_YR/maxv*100)+'%';
+    document.getElementById('bar_wp_lab').textContent=money(annual);
+    document.getElementById('bar_new_lab').textContent=money(BASELINE_YR);
+
+    // payback
+    var savingsMo=(annual-BASELINE_YR)/12;
+    [['pb_3500',3500],['pb_9500',9500],['pb_15000',15000]].forEach(function(p){
+      var cell=document.getElementById(p[0]);
+      if(savingsMo<=0){cell.textContent='No payback at this spend';return;}
+      var months=p[1]/savingsMo;
+      if(months<=120){
+        var yrs=Math.floor(months/12),rem=Math.round(months%12);
+        var txt=Math.round(months)+' months';
+        if(months>=18)txt+=' (~'+ (Math.round(months/12*10)/10) +' yrs)';
+        cell.textContent=txt;
+      } else {
+        cell.textContent='over 10 years';
+      }
+    });
+
+    // CTA emphasis
+    var ctaB=document.querySelector('#cta_line b');
+    if(annual/12>300){ctaB.textContent='Your site costs '+money(annual/12)+'/month. A WordPress exit likely pays for itself.';}
+    else{ctaB.textContent='Your site costs '+money(annual/12)+'/month.';}
+  }
+
+  window.__wpcalc=function(inp){ // test hook
+    var host=inp.hosting*12,lic=inp.lic,maint=inp.maint*12,em=inp.emh*inp.emr,own=inp.ownh*12*inp.ownr,dt=inp.dti*inp.dtc;
+    var annual=host+lic+maint+em+own+dt;
+    var savingsMo=(annual-BASELINE_YR)/12;
+    return {annual:annual,fiveyr:annual*5,savingsMo:savingsMo,
+      pb3500:savingsMo>0?3500/savingsMo:null,pb9500:savingsMo>0?9500/savingsMo:null,pb15000:savingsMo>0?15000/savingsMo:null};
+  };
+
+  compute();
+})();
+</script>
+</body>
+</html>
