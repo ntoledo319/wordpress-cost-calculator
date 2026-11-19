@@ -74,6 +74,16 @@ input[type=number]{width:108px;font:inherit;padding:7px 9px;border:1px solid var
 table.src{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto}
 table.src th,table.src td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 table.src th{background:var(--soft)}
+@media(max-width:600px){
+  table.src thead{display:none}
+  table.src,table.src tbody,table.src tr,table.src td{display:block;width:100%}
+  table.src tr{border:1px solid var(--line);border-radius:8px;margin:0 0 10px;padding:6px 0;background:var(--card)}
+  table.src td{border:0;padding:3px 12px}
+  table.src td:first-child{font-weight:600}
+  table.src td:nth-child(2)::before{content:"Default: ";color:var(--muted)}
+  table.src td:nth-child(3)::before{content:"What the sources say: ";color:var(--muted)}
+  table.src td:nth-child(4)::before{content:"Source: ";color:var(--muted)}
+}
 footer{border-top:1px solid var(--line);margin-top:48px;padding:24px 0;color:var(--muted);font-size:14px}
 .faq h3{margin-bottom:2px}
 ol li,ul li{margin:5px 0}
@@ -83,11 +93,11 @@ ol li,ul li{margin:5px 0}
   "@context":"https://schema.org",
   "@type":"FAQPage",
   "mainEntity":[
-    {"@type":"Question","name":"What does WordPress maintenance actually cost per year?","acceptedAnswer":{"@type":"Answer","text":"For a typical small-business site it is rarely just hosting. Managed hosting commonly runs $25 to $60 per month, premium plugin and theme licenses $300 to $600 per year, and a maintenance retainer $50 to $300 per month. Add occasional emergency developer fixes, the value of the hours you spend on updates, and the cost of downtime, and the real annual figure is usually several thousand dollars."}},
+    {"@type":"Question","name":"What does WordPress maintenance actually cost per year?","acceptedAnswer":{"@type":"Answer","text":"For a typical small-business site it is rarely just hosting. Published 2026 WordPress pricing guides give these figures. Managed hosting costs $25 to $150 a month (Elementor). Premium plugins cost $0 to $200 a year for a typical business site (DreamHost), or $200 to $1,000 a year if you use several (Codeable). A premium theme costs $20 to $100 once (DreamHost). Maintenance costs $100 to $300 a month for a small-business site (Codeable), or $50 to $150 a month from a freelancer (FatLab). Add occasional emergency developer fixes, the value of the hours you spend on updates, and the cost of downtime, and the total can reach several thousand dollars a year."}},
     {"@type":"Question","name":"Why include my own time in the calculation?","acceptedAnswer":{"@type":"Answer","text":"Time spent applying updates, testing plugins, clearing caches, and responding to breakage is a real cost even when no invoice is involved, because that time has an opportunity cost. Valuing your hours makes the total comparable to an outsourced or maintenance-free alternative."}},
-    {"@type":"Question","name":"How is downtime cost estimated?","acceptedAnswer":{"@type":"Answer","text":"Downtime cost varies enormously by business. Industry estimates for small businesses range from a few hundred to several thousand dollars per hour of outage. This calculator lets you set a per-incident figure and a number of incidents per year so the estimate reflects your situation rather than a headline number."}},
+    {"@type":"Question","name":"How is downtime cost estimated?","acceptedAnswer":{"@type":"Answer","text":"Downtime cost varies enormously by business. Codeable's example: a store with $30,000 a month in sales loses about $1,000 for each day of downtime. UpTickNow puts online stores under $10 million a year in sales at $3,000 to $42,000 per hour of downtime. This calculator defaults to a low $750 per incident, which is our own assumption, and lets you set your own figure and number of incidents so the estimate reflects your situation."}},
     {"@type":"Question","name":"What is a static or headless rebuild and why is hosting cheaper?","acceptedAnswer":{"@type":"Answer","text":"A static or headless site serves pre-built pages from a CDN instead of generating each page from PHP and a database on every request. There is no plugin stack to patch and far less to break, so hosting often falls to roughly $20 per month or less and the ongoing maintenance burden drops substantially."}},
-    {"@type":"Question","name":"How is the payback period calculated?","acceptedAnswer":{"@type":"Answer","text":"Payback months equals the one-time rebuild price divided by your estimated monthly savings, where monthly savings is your current annual WordPress cost minus the cost of the cheaper alternative, divided by twelve. If your annual WordPress cost is at or below the alternative, there is no payback and a rebuild is not justified on cost alone."}}
+    {"@type":"Question","name":"How is the payback period calculated?","acceptedAnswer":{"@type":"Answer","text":"Payback months equals the one-time rebuild price divided by your estimated monthly savings. Monthly savings is your current annual WordPress cost minus the cost of running the rebuilt site, divided by twelve. The calculator assumes the rebuilt site costs only its hosting, $240 a year, with no upkeep, fixes, your time or downtime. That is our assumption. If you would still pay for any of those, payback takes longer. If your annual WordPress cost is at or below that figure, there is no payback and a rebuild is not justified on cost alone."}}
   ]
 }
 </script>
@@ -112,6 +122,7 @@ ol li,ul li{margin:5px 0}
     <div class="grid">
       <div class="card">
         <h3 style="margin-top:0">Your inputs</h3>
+        <p class="note">Defaults are our own starting points, not quotes. <a href="#method">Where they come from</a>.</p>
 
         <div class="field">
           <label>Managed hosting <span class="sub">$ / month</span></label>
@@ -139,12 +150,12 @@ ol li,ul li{margin:5px 0}
 
         <div class="fieldpair">
           <div class="field">
-            <label>Emergency dev fixes <span class="sub">hours / year</span></label>
-            <input type="number" id="emh" min="0" step="1" value="8">
+            <label>Emergency dev fixes <span class="sub">per year</span></label>
+            <input type="number" id="emn" min="0" step="1" value="2">
           </div>
           <div class="field">
-            <label>Developer rate <span class="sub">$ / hour</span></label>
-            <input type="number" id="emr" min="0" step="1" value="100">
+            <label>Typical cost per fix <span class="sub">$ each · default is our estimate</span></label>
+            <input type="number" id="emc" min="0" step="50" value="400">
           </div>
         </div>
 
@@ -154,7 +165,7 @@ ol li,ul li{margin:5px 0}
             <input type="number" id="ownh" min="0" step="0.5" value="3">
           </div>
           <div class="field">
-            <label>What your hour is worth <span class="sub">$ / hour</span></label>
+            <label>What an hour of your time is worth <span class="sub">$ / hour · your own value</span></label>
             <input type="number" id="ownr" min="0" step="1" value="50">
           </div>
         </div>
@@ -165,7 +176,7 @@ ol li,ul li{margin:5px 0}
             <input type="number" id="dti" min="0" step="1" value="2">
           </div>
           <div class="field">
-            <label>Cost per incident <span class="sub">$ each</span></label>
+            <label>Cost per incident <span class="sub">$ each · default is our estimate</span></label>
             <input type="number" id="dtc" min="0" step="50" value="750">
           </div>
         </div>
@@ -198,69 +209,70 @@ ol li,ul li{margin:5px 0}
             <div class="track"><div class="fill new" id="bar_new" style="width:0"></div></div>
           </div>
         </div>
-        <p class="note">Comparison baseline: a static or headless rebuild on roughly $20/mo hosting ($240/yr), excluding the one-time build cost shown below.</p>
+        <p class="note">Comparison baseline: a static or headless rebuild on roughly $20/mo hosting ($240/yr). It counts hosting only (our assumption) and leaves out the one-time build cost shown below.</p>
 
         <h3>Rebuild payback period</h3>
-        <table class="payback">
-          <thead><tr><th>One-time rebuild</th><th>Payback</th></tr></thead>
+        <p class="note" id="pb_assume"><b>Our assumption:</b> after a rebuild, the site costs only its hosting, $240 a year. We count no upkeep, fixes, your time or downtime after the rebuild. If you would still pay for any of those, payback takes longer.</p>
+        <table class="payback" aria-describedby="pb_assume">
+          <thead><tr><th>Market build price (not a Toledo quote)</th><th>Payback</th></tr></thead>
           <tbody>
-            <tr><td>$3,500</td><td id="pb_3500">—</td></tr>
-            <tr><td>$9,500</td><td id="pb_9500">—</td></tr>
-            <tr><td>$15,000</td><td id="pb_15000">—</td></tr>
+            <tr><td>$7,000<br><span class="note">custom business site, low end</span></td><td id="pb_7000">—</td></tr>
+            <tr><td>$15,000<br><span class="note">custom business site, high end</span></td><td id="pb_15000">—</td></tr>
+            <tr><td>$25,000<br><span class="note">online store, high end</span></td><td id="pb_25000">—</td></tr>
           </tbody>
         </table>
-        <p class="note">Payback = rebuild price / monthly savings, where savings = (current annual cost − $240) / 12.</p>
+        <p class="note">Build prices are typical costs to hire a freelancer or agency for a custom business site ($7,000–$15,000) or an online store ($8,000–$25,000+), per <a href="https://elementor.com/blog/wordpress-website-cost-guide/">Elementor's 2026 guide</a>. They are market figures, not Toledo Technologies quotes. Payback = build price / monthly savings, where savings = (current annual cost − $240) / 12.</p>
       </div>
     </div>
 
     <div class="cta">
       <p id="cta_line"><b>Run the numbers for your site.</b></p>
-      <p>If your number is over $300/month, a WordPress exit usually pays for itself in 16 to 27 months. SiteLift is the productized exit: <a href="https://sitelift.toledotechnologies.com">sitelift.toledotechnologies.com</a> — it starts with a paid Fit Check ($750, 50% credited if you proceed).</p>
+      <p>If your number is over $300/month, a WordPress exit is worth a look. SiteLift is the productized exit — start a brief: <a href="https://toledotechnologies.com/brief/?from=wp-calc">toledotechnologies.com/brief</a>.</p>
     </div>
   </section>
 
   <section id="method">
     <h2>Where these defaults come from</h2>
-    <p>The default values are mid-range figures drawn from published 2026 pricing guides. They are starting points, not quotes; replace them with your own numbers for an accurate result. Ranges below reflect typical small-business sites.</p>
+    <p>Each row shows what its linked sources say (checked November 19, 2026). These are third-party market figures, not quotes and not Toledo Technologies prices. The defaults are our own starting points. Where sources give a range, each default sits inside at least one of them. Where no source gives a figure, the row says so and the default is marked as our assumption. Replace them with your own numbers.</p>
     <table class="src">
-      <thead><tr><th>Input</th><th>Default</th><th>Typical range</th><th>Source</th></tr></thead>
+      <thead><tr><th>Input</th><th>Default</th><th>What the sources say</th><th>Source</th></tr></thead>
       <tbody>
-        <tr><td>Managed hosting</td><td>$30/mo</td><td>$25–$60/mo (up to $150 at higher tiers)</td><td><a href="https://www.bluehost.com/blog/wordpress-hosting-prices/">Bluehost</a>, <a href="https://elementor.com/blog/wordpress-website-cost-guide/">Elementor</a></td></tr>
-        <tr><td>Plugin &amp; theme licenses</td><td>$400/yr</td><td>$300–$600/yr</td><td><a href="https://elementor.com/blog/wordpress-website-cost-guide/">Elementor</a>, <a href="https://www.dreamhost.com/blog/wordpress-site-cost/">DreamHost</a></td></tr>
-        <tr><td>Maintenance retainer</td><td>$150/mo</td><td>$50–$300/mo (agencies higher)</td><td><a href="https://www.codeable.io/blog/wordpress-maintenance-pricing/">Codeable</a>, <a href="https://fatlabwebsupport.com/blog/website-maintenance/wordpress-care-plan-pricing/">FatLab</a></td></tr>
-        <tr><td>Emergency dev rate</td><td>$100/hr</td><td>$50–$150+/hr</td><td><a href="https://www.codeable.io/blog/wordpress-website-maintenance-cost/">Codeable</a></td></tr>
-        <tr><td>Downtime per incident</td><td>$750</td><td>hundreds to several thousand $/hr</td><td><a href="https://upticknow.com/blog/website-downtime-cost-guide-2026.html">UpTickNow</a>, <a href="https://www.usmtechnology.com/post/what-is-the-average-it-downtime-cost-per-hour-for-smbs-in-2026">USM Technology</a></td></tr>
-        <tr><td>Static/headless hosting baseline</td><td>$20/mo</td><td>$0–$20/mo (CDN/static tiers)</td><td><a href="https://www.bluehost.com/blog/wordpress-hosting-prices/">Bluehost</a></td></tr>
+        <tr><td>Managed hosting</td><td>$30/mo</td><td>$25–$150/mo (Elementor); $25–$100+/mo (Codeable)</td><td><a href="https://elementor.com/blog/wordpress-website-cost-guide/">Elementor</a>, <a href="https://www.codeable.io/blog/wordpress-website-maintenance-cost/">Codeable</a></td></tr>
+        <tr><td>Plugin &amp; theme licenses</td><td>$400/yr</td><td>Plugins $0–$200/yr for a typical business site, plus a $20–$100 one-time theme (DreamHost); plugins $200–$1,000/yr if you use several (Codeable)</td><td><a href="https://www.dreamhost.com/blog/wordpress-site-cost/">DreamHost</a>, <a href="https://www.codeable.io/blog/wordpress-maintenance-pricing/">Codeable</a></td></tr>
+        <tr><td>Maintenance retainer</td><td>$150/mo</td><td>Small-business sites $100–$300/mo (Codeable); freelancers $50–$150/mo, agencies $500+/mo (FatLab)</td><td><a href="https://www.codeable.io/blog/wordpress-website-maintenance-cost/">Codeable</a>, <a href="https://fatlabwebsupport.com/blog/website-maintenance/wordpress-care-plan-pricing/">FatLab</a></td></tr>
+        <tr><td>Emergency dev fixes</td><td>2 a year, $400 each (our assumption)</td><td>No source gives a cost for a routine fix. For scale: recovering a hacked site typically runs $200–$2,000+ (Codeable)</td><td><a href="https://www.codeable.io/blog/wordpress-maintenance-pricing/">Codeable</a></td></tr>
+        <tr><td>Downtime per incident</td><td>2 a year, $750 each (our assumption)</td><td>Depends on the business. A store with $30,000 a month in sales loses about $1,000 per day of downtime (Codeable); online stores under $10M a year in sales lose $3,000–$42,000 per hour of downtime (UpTickNow)</td><td><a href="https://www.codeable.io/blog/wordpress-website-maintenance-cost/">Codeable</a>, <a href="https://upticknow.com/blog/website-downtime-cost-guide-2026.html">UpTickNow</a></td></tr>
+        <tr><td>Static/headless hosting baseline</td><td>$20/mo</td><td>$0–$20/mo (Netlify: Free $0, Pro $20/mo; Vercel: Pro $20/mo)</td><td><a href="https://www.netlify.com/pricing/">Netlify</a>, <a href="https://vercel.com/pricing">Vercel</a></td></tr>
       </tbody>
     </table>
-    <p class="note">Your own hourly value and the hours you spend are personal inputs; there is no market default for them, so the calculator uses conservative placeholders.</p>
+    <p class="note">Your own hours, and what an hour of your time is worth to you, are personal inputs. No source gives a default for them, so the defaults are placeholders we picked, not a rate anyone charges. Use your own.</p>
   </section>
 
   <section id="faq" class="faq">
     <h2>Frequently asked questions</h2>
     <h3>What does WordPress maintenance actually cost per year?</h3>
-    <p>It is rarely just hosting. Managed hosting commonly runs $25 to $60 per month, premium plugin and theme licenses $300 to $600 per year, and a maintenance retainer $50 to $300 per month. Add emergency developer fixes, the value of your own update hours, and downtime, and the real annual figure is usually several thousand dollars.</p>
+    <p>It is rarely just hosting. Published 2026 guides (<a href="#method">sources above</a>) give these figures. Managed hosting: $25 to $150 a month (Elementor). Premium plugins: $0 to $200 a year for a typical business site (DreamHost), or $200 to $1,000 a year if you use several (Codeable). A premium theme: $20 to $100 once (DreamHost). Maintenance: $100 to $300 a month for a small-business site (Codeable), or $50 to $150 a month from a freelancer (FatLab). Add emergency fixes, your own update hours and downtime, and the total can reach several thousand dollars a year.</p>
     <h3>Why include my own time?</h3>
     <p>Time spent on updates, testing, and fixing breakage has an opportunity cost even when no invoice is involved. Valuing those hours makes the total comparable to a lower-maintenance alternative.</p>
     <h3>How is downtime cost estimated?</h3>
-    <p>Downtime cost varies widely by business. Small-business estimates range from a few hundred to several thousand dollars per hour. The calculator lets you set your own per-incident figure and incident count instead of relying on a headline number.</p>
+    <p>Downtime cost varies widely by business. Codeable's example: a store with $30,000 a month in sales loses about $1,000 for each day of downtime. UpTickNow puts online stores under $10 million a year in sales at $3,000 to $42,000 per hour of downtime. The calculator's default is a low $750 per incident. That is our own assumption, so set your own figure and incident count.</p>
     <h3>What is a static or headless rebuild?</h3>
     <p>It serves pre-built pages from a CDN instead of generating each page from PHP and a database on every request. There is no plugin stack to patch and far less to break, so hosting often drops to roughly $20 per month or less.</p>
     <h3>How is the payback period calculated?</h3>
-    <p>Payback months equals the one-time rebuild price divided by monthly savings, where savings is your current annual WordPress cost minus the $240/yr baseline, divided by twelve. If your cost is at or below the baseline, there is no payback.</p>
+    <p>Payback months equals the one-time rebuild price divided by monthly savings. Savings is your current annual WordPress cost minus the $240/yr baseline, divided by twelve. That baseline is our assumption: it counts hosting only, with no upkeep, fixes, your time or downtime after the rebuild. If you would still pay for any of those, payback takes longer. If your cost is at or below the baseline, there is no payback.</p>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p>Maintained by <a href="https://toledotechnologies.com">Toledo Technologies LLC</a>. This calculator is for estimation only; figures are illustrative and based on published market ranges, not a quote.</p>
+    <p>Maintained by <a href="https://toledotechnologies.com">Toledo Technologies LLC</a>. This calculator is for estimation only, not a quote. Market figures come from the sources linked above. The defaults are our own starting points, and the rebuilt site's running cost is our assumption.</p>
   </div>
 </footer>
 
 <script>
 (function(){
   var BASELINE_YR=240; // $20/mo static/headless hosting
-  var ids=['hosting','lic','maint','emh','emr','ownh','ownr','dti','dtc'];
+  var ids=['hosting','lic','maint','emn','emc','ownh','ownr','dti','dtc'];
   var el={};ids.forEach(function(k){el[k]=document.getElementById(k);});
   // link sliders <-> number fields
   [['hosting','hosting_r'],['lic','lic_r'],['maint','maint_r']].forEach(function(p){
@@ -272,18 +284,19 @@ ol li,ul li{margin:5px 0}
       compute();
     });
   });
-  ['emh','emr','ownh','ownr','dti','dtc'].forEach(function(k){
+  ['emn','emc','ownh','ownr','dti','dtc'].forEach(function(k){
     el[k].addEventListener('input',compute);
   });
 
   function num(k){var v=parseFloat(el[k].value);return isNaN(v)||v<0?0:v;}
   function money(n){return '$'+Math.round(n).toLocaleString('en-US');}
+  function mos(m){var r=Math.round(m);return r<1?'under 1 month':r===1?'1 month':r+' months';}
 
   function compute(){
     var host=num('hosting')*12;
     var lic=num('lic');
     var maint=num('maint')*12;
-    var em=num('emh')*num('emr');
+    var em=num('emn')*num('emc');
     var own=num('ownh')*12*num('ownr');
     var dt=num('dti')*num('dtc');
     var annual=host+lic+maint+em+own+dt;
@@ -307,13 +320,12 @@ ol li,ul li{margin:5px 0}
 
     // payback
     var savingsMo=(annual-BASELINE_YR)/12;
-    [['pb_3500',3500],['pb_9500',9500],['pb_15000',15000]].forEach(function(p){
+    [['pb_7000',7000],['pb_15000',15000],['pb_25000',25000]].forEach(function(p){
       var cell=document.getElementById(p[0]);
       if(savingsMo<=0){cell.textContent='No payback at this spend';return;}
       var months=p[1]/savingsMo;
       if(months<=120){
-        var yrs=Math.floor(months/12),rem=Math.round(months%12);
-        var txt=Math.round(months)+' months';
+        var txt=mos(months);
         if(months>=18)txt+=' (~'+ (Math.round(months/12*10)/10) +' yrs)';
         cell.textContent=txt;
       } else {
@@ -321,18 +333,22 @@ ol li,ul li{margin:5px 0}
       }
     });
 
-    // CTA emphasis
+    // CTA emphasis: only what the payback rows above support
     var ctaB=document.querySelector('#cta_line b');
-    if(annual/12>300){ctaB.textContent='Your site costs '+money(annual/12)+'/month. A WordPress exit likely pays for itself.';}
+    if(Math.round(annual/12)>300&&savingsMo>0){
+      var lo=mos(7000/savingsMo),hi=mos(25000/savingsMo); // same wording as the first and last payback rows
+      var span=lo===hi?lo:/^under/.test(lo)?hi+' or less':(/^\d+ months$/.test(lo)?lo.replace(' months',''):lo)+' to '+hi;
+      ctaB.textContent='Your site costs '+money(annual/12)+'/month. At the build prices and assumptions above, a rebuild could pay for itself in '+(/^\d/.test(span)?'about ':'')+span+'.';
+    }
     else{ctaB.textContent='Your site costs '+money(annual/12)+'/month.';}
   }
 
   window.__wpcalc=function(inp){ // test hook
-    var host=inp.hosting*12,lic=inp.lic,maint=inp.maint*12,em=inp.emh*inp.emr,own=inp.ownh*12*inp.ownr,dt=inp.dti*inp.dtc;
+    var host=inp.hosting*12,lic=inp.lic,maint=inp.maint*12,em=inp.emn*inp.emc,own=inp.ownh*12*inp.ownr,dt=inp.dti*inp.dtc;
     var annual=host+lic+maint+em+own+dt;
     var savingsMo=(annual-BASELINE_YR)/12;
     return {annual:annual,fiveyr:annual*5,savingsMo:savingsMo,
-      pb3500:savingsMo>0?3500/savingsMo:null,pb9500:savingsMo>0?9500/savingsMo:null,pb15000:savingsMo>0?15000/savingsMo:null};
+      pb7000:savingsMo>0?7000/savingsMo:null,pb15000:savingsMo>0?15000/savingsMo:null,pb25000:savingsMo>0?25000/savingsMo:null};
   };
 
   compute();
